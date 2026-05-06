@@ -1,0 +1,739 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>UPI Spending Behaviour — Statistical Report</title>
+<link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,600;0,700;1,400&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet"/>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#0c0d11;
+  --surface:#111318;
+  --border:#1e2330;
+  --border-light:#252c3d;
+  --text:#e8eaf0;
+  --muted:#5a6478;
+  --accent:#4f8ef7;
+  --accent2:#7c6af7;
+  --green:#3ecf8e;
+  --amber:#f5a623;
+  --red:#f06060;
+  --teal:#38c9c9;
+}
+body{background:var(--bg);color:var(--text);font-family:'EB Garamond',serif;font-size:15px;line-height:1.6}
+.mono{font-family:'JetBrains Mono',monospace}
+
+/* COVER PAGE */
+.cover{
+  min-height:100vh;display:flex;flex-direction:column;justify-content:center;align-items:center;
+  padding:4rem 3rem;text-align:center;position:relative;overflow:hidden;
+  border-bottom:1px solid var(--border);
+}
+.cover-bg-text{
+  position:absolute;inset:0;display:flex;flex-wrap:wrap;align-content:center;justify-content:center;
+  gap:24px 40px;padding:3rem;pointer-events:none;
+  font-family:'JetBrains Mono',monospace;font-size:11px;color:#13161e;letter-spacing:3px;line-height:2.5;
+}
+.cover-inner{position:relative;z-index:2;max-width:680px}
+.cover-label{
+  font-family:'JetBrains Mono',monospace;font-size:9px;letter-spacing:5px;color:var(--accent);
+  text-transform:uppercase;margin-bottom:2rem;
+  display:inline-flex;align-items:center;gap:10px;
+}
+.cover-label::before,.cover-label::after{content:'';display:block;width:30px;height:1px;background:var(--accent)}
+.cover h1{
+  font-family:'EB Garamond',serif;font-size:42px;font-weight:600;line-height:1.2;
+  color:#f0f2f8;margin-bottom:1.5rem;letter-spacing:-.5px;
+}
+.cover h1 em{font-style:italic;color:var(--accent)}
+.cover-rule{width:60px;height:1px;background:var(--border-light);margin:2rem auto}
+.cover-meta{
+  display:flex;justify-content:center;gap:3rem;font-family:'JetBrains Mono',monospace;
+  font-size:10px;color:var(--muted);letter-spacing:2px;text-transform:uppercase;
+}
+.cover-meta span b{color:var(--text);display:block;font-size:13px;margin-bottom:3px;letter-spacing:0;font-family:'EB Garamond',serif;font-weight:600}
+
+/* TABLE OF CONTENTS */
+.toc-page{padding:4rem 3rem;max-width:860px;margin:0 auto}
+.page-header{
+  display:flex;align-items:baseline;gap:1rem;margin-bottom:3rem;
+  border-bottom:1px solid var(--border);padding-bottom:1rem;
+}
+.page-header h2{font-size:11px;font-family:'JetBrains Mono',monospace;letter-spacing:4px;color:var(--muted);text-transform:uppercase}
+.page-header .rule{flex:1;height:1px;background:var(--border)}
+
+.toc-table{width:100%;border-collapse:collapse}
+.toc-table thead tr{border-bottom:2px solid var(--border-light)}
+.toc-table th{
+  font-family:'JetBrains Mono',monospace;font-size:9px;letter-spacing:3px;
+  text-transform:uppercase;color:var(--muted);padding:10px 16px;text-align:left;font-weight:500;
+}
+.toc-table th:first-child{width:64px;text-align:center}
+.toc-table th:last-child{width:80px;text-align:right}
+.toc-table tbody tr{border-bottom:1px solid var(--border);transition:background .15s}
+.toc-table tbody tr:hover{background:#13161e}
+.toc-table td{padding:16px 16px;vertical-align:middle}
+.toc-table td:first-child{
+  text-align:center;font-family:'JetBrains Mono',monospace;font-size:11px;
+  color:var(--accent);font-weight:700;
+}
+.toc-table td:last-child{
+  text-align:right;font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--muted);
+}
+.toc-title{font-size:16px;font-weight:600;color:var(--text);display:block;margin-bottom:3px}
+.toc-sub{font-size:12px;color:var(--muted);font-family:'JetBrains Mono',monospace;letter-spacing:.5px}
+
+/* SECTION PAGES */
+.section-page{padding:4rem 3rem;max-width:860px;margin:0 auto;border-top:1px solid var(--border)}
+.section-number{
+  font-family:'JetBrains Mono',monospace;font-size:9px;letter-spacing:4px;
+  color:var(--accent);text-transform:uppercase;margin-bottom:.5rem;display:block;
+}
+.section-page h2{font-size:32px;font-weight:600;color:#f0f2f8;margin-bottom:.3rem;letter-spacing:-.3px}
+.section-page .section-eq{
+  font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--muted);
+  margin-bottom:2rem;letter-spacing:.5px;
+}
+.section-divider{height:1px;background:var(--border);margin:2rem 0}
+
+/* PROSE */
+.prose{font-size:15px;line-height:1.8;color:#b0b8cc;max-width:640px}
+.prose p{margin-bottom:1rem}
+.prose strong{color:var(--text);font-weight:600}
+
+/* DATA ROWS (mimicking the TOC table for data) */
+.data-table{width:100%;border-collapse:collapse;margin:1.5rem 0}
+.data-table thead tr{border-bottom:1px solid var(--border-light)}
+.data-table th{
+  font-family:'JetBrains Mono',monospace;font-size:9px;letter-spacing:2px;
+  text-transform:uppercase;color:var(--muted);padding:8px 14px;text-align:left;
+}
+.data-table td{padding:11px 14px;border-bottom:1px solid var(--border);font-size:14px;color:#b0b8cc}
+.data-table td:first-child{color:var(--text);font-weight:600;width:220px}
+.data-table td.n{font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--accent);text-align:right;width:50px}
+.data-table td.pct{font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--muted);text-align:right;width:60px}
+.data-table td.bar-cell{padding:11px 14px 11px 8px}
+.bar-track{background:#181c27;border-radius:2px;height:6px;overflow:hidden}
+.bar-fill{height:100%;border-radius:2px}
+
+/* STAT CARDS */
+.stat-row{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:1.5rem 0}
+.stat-card{background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:1rem 1.1rem}
+.stat-card .sv{font-family:'JetBrains Mono',monospace;font-size:22px;font-weight:700;color:var(--accent)}
+.stat-card .sl{font-size:11px;color:var(--muted);margin-top:3px;font-family:'JetBrains Mono',monospace;letter-spacing:.5px}
+
+/* COMPARE TABLE */
+.compare-table{width:100%;border-collapse:collapse;margin:1.5rem 0}
+.compare-table th{
+  font-family:'JetBrains Mono',monospace;font-size:9px;letter-spacing:2px;text-transform:uppercase;
+  color:var(--muted);padding:8px 14px;text-align:left;border-bottom:1px solid var(--border-light);
+}
+.compare-table td{padding:11px 14px;border-bottom:1px solid var(--border);font-size:14px;color:#b0b8cc}
+.compare-table td:first-child{color:var(--text);font-weight:600;width:200px}
+.compare-table .before{color:var(--green);font-family:'JetBrains Mono',monospace;font-size:12px}
+.compare-table .after{color:var(--red);font-family:'JetBrains Mono',monospace;font-size:12px}
+.compare-table .delta{color:var(--amber);font-family:'JetBrains Mono',monospace;font-size:11px}
+
+/* FORMULA BOX */
+.formula-box{
+  background:#0e111a;border:1px solid var(--border-light);border-left:3px solid var(--accent2);
+  border-radius:6px;padding:1rem 1.2rem;margin:1.2rem 0;
+  font-family:'JetBrains Mono',monospace;font-size:12px;color:#a0a8c0;line-height:2;
+}
+.formula-box .label{font-size:9px;letter-spacing:3px;color:var(--muted);text-transform:uppercase;margin-bottom:.4rem;display:block}
+.formula-box .eq{color:#c4bbff;font-size:13px}
+.formula-box .result{color:var(--green);font-size:12px}
+
+/* INSIGHT CALLOUT */
+.callout{
+  background:#0a1220;border:1px solid #1a3050;border-left:3px solid var(--accent);
+  border-radius:6px;padding:.9rem 1.2rem;margin:1.2rem 0;font-size:13px;color:#7a9cc0;
+}
+.callout strong{color:#a0c4e8}
+
+/* FINDINGS LIST (mimicking table rows) */
+.findings-table{width:100%;border-collapse:collapse;margin:1.5rem 0}
+.findings-table tr{border-bottom:1px solid var(--border)}
+.findings-table td{padding:12px 14px;font-size:14px}
+.findings-table td:first-child{
+  font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--accent2);
+  letter-spacing:1px;width:40px;font-weight:700;vertical-align:top;padding-top:14px;
+}
+.findings-table td:last-child{color:#b0b8cc;line-height:1.7}
+.findings-table td:last-child strong{color:var(--text)}
+
+/* PAGE NUMBER DOTS */
+.pg{
+  display:inline-block;font-family:'JetBrains Mono',monospace;
+  font-size:10px;color:var(--muted);background:#111318;
+  border:1px solid var(--border);border-radius:4px;padding:2px 7px;
+}
+
+/* FOOTER */
+.report-footer{
+  text-align:center;padding:2rem;border-top:1px solid var(--border);
+  font-family:'JetBrains Mono',monospace;font-size:9px;color:#232836;
+  letter-spacing:3px;text-transform:uppercase;
+}
+
+@media print{
+  body{background:#fff;color:#000}
+  .cover{min-height:auto}
+}
+</style>
+</head>
+<body>
+
+<!-- ═══════════════════ COVER ═══════════════════ -->
+<div class="cover">
+  <div class="cover-bg-text">
+    ∑ ∂ ∫ π λ μ σ ∞ ∈ ≈ Δ ≤ ≥ ∇ Ω θ φ ρ β α χ
+    f(x) P(X) H₀ H₁ z χ² r² p̂ SE CI ε n=90 γ κ τ
+    ∑ ∂ ∫ π λ μ σ ∞ ∈ ≈ Δ ≤ ≥ ∇ Ω θ φ ρ β α χ
+    f(x) P(X) H₀ H₁ z χ² r² p̂ SE CI ε n=90 γ κ τ
+  </div>
+  <div class="cover-inner">
+    <div class="cover-label">Statistical Research Report · 2026</div>
+    <h1>Statistical Analysis of<br>Spending Behaviour<br><em>Before &amp; After</em> UPI Adoption</h1>
+    <div class="cover-rule"></div>
+    <div class="cover-meta">
+      <span><b>90</b>Respondents</span>
+      <span><b>16</b>Variables</span>
+      <span><b>8</b>Sections</span>
+      <span><b>March 2026</b>Field Date</span>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════ SUBMITTED BY PAGE ═══════════════════ -->
+<div class="toc-page" style="min-height:100vh;display:flex;flex-direction:column;justify-content:center;border-bottom:1px solid var(--border);position:relative;overflow:hidden;">
+  <div style="position:absolute;inset:0;pointer-events:none;font-family:'JetBrains Mono',monospace;font-size:11px;color:#13161e;letter-spacing:3px;display:flex;flex-wrap:wrap;align-content:center;justify-content:center;gap:24px 40px;padding:3rem;line-height:2.5">
+    ∑ ∂ ∫ π λ μ σ ∞ ∈ ≈ Δ ≤ ≥ ∇ Ω θ φ ρ β f(x) P(X) H₀ H₁ z χ² r² p̂ SE CI ε n=90 γ κ
+    ∑ ∂ ∫ π λ μ σ ∞ ∈ ≈ Δ ≤ ≥ ∇ Ω θ φ ρ β f(x) P(X) H₀ H₁ z χ² r² p̂ SE CI ε n=90 γ κ
+  </div>
+  <div style="position:relative;z-index:2">
+    <div class="page-header">
+      <h2>Submitted By</h2><div class="rule"></div>
+    </div>
+
+    <table class="toc-table">
+      <thead>
+        <tr>
+          <th style="width:48px">Sl.</th>
+          <th>Name</th>
+          <th style="width:180px;text-align:right">USN</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>01</td>
+          <td><span class="toc-title" style="font-size:20px">Adithya M</span></td>
+          <td style="text-align:right"><span class="pg mono" style="letter-spacing:2px;font-size:15px;padding:4px 12px">25BTRCF004</span></td>
+        </tr>
+        <tr>
+          <td>02</td>
+          <td><span class="toc-title" style="font-size:20px">Aayushman R. Shrivastava</span></td>
+          <td style="text-align:right"><span class="pg mono" style="letter-spacing:2px;font-size:15px;padding:4px 12px">25BTRCF001</span></td>
+        </tr>
+        <tr>
+          <td>03</td>
+          <td><span class="toc-title" style="font-size:20px">Rohan N</span></td>
+          <td style="text-align:right"><span class="pg mono" style="letter-spacing:2px;font-size:15px;padding:4px 12px">25BTRCD046</span></td>
+        </tr>
+        <tr>
+          <td>04</td>
+          <td><span class="toc-title" style="font-size:20px">Harshit Mutreja</span></td>
+          <td style="text-align:right"><span class="pg mono" style="letter-spacing:2px;font-size:15px;padding:4px 12px">25BTRCF024</span></td>
+        </tr>
+        <tr>
+          <td>05</td>
+          <td><span class="toc-title" style="font-size:20px">Satyam Jha</span></td>
+          <td style="text-align:right"><span class="pg mono" style="letter-spacing:2px;font-size:15px;padding:4px 12px">25BTRCF051</span></td>
+        </tr>
+        <tr>
+          <td>06</td>
+          <td><span class="toc-title" style="font-size:20px">Devanandini Shijith</span></td>
+          <td style="text-align:right"><span class="pg mono" style="letter-spacing:2px;font-size:15px;padding:4px 12px">25BTRCF020</span></td>
+        </tr>
+      </tbody>
+    </table>
+
+
+  </div>
+</div>
+
+<!-- ═══════════════════ TABLE OF CONTENTS ═══════════════════ -->
+<div class="toc-page">
+  <div class="page-header">
+    <h2>Contents</h2><div class="rule"></div>
+  </div>
+
+  <table class="toc-table">
+    <thead>
+      <tr>
+        <th>Sl. No.</th>
+        <th>Title</th>
+        <th>Page No.</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>01</td>
+        <td>
+          <span class="toc-title">Problem Statement</span>
+          <span class="toc-sub">Research question · hypothesis · scope</span>
+        </td>
+        <td><span class="pg">03</span></td>
+      </tr>
+      <tr>
+        <td>02</td>
+        <td>
+          <span class="toc-title">Objectives</span>
+          <span class="toc-sub">Measurable goals · variable mapping</span>
+        </td>
+        <td><span class="pg">04</span></td>
+      </tr>
+      <tr>
+        <td>03</td>
+        <td>
+          <span class="toc-title">Motivation</span>
+          <span class="toc-sub">Theoretical basis · relevance · pain of paying</span>
+        </td>
+        <td><span class="pg">05</span></td>
+      </tr>
+      <tr>
+        <td>04</td>
+        <td>
+          <span class="toc-title">Data Source</span>
+          <span class="toc-sub">Survey design · demographics · variable dictionary</span>
+        </td>
+        <td><span class="pg">06</span></td>
+      </tr>
+      <tr>
+        <td>05</td>
+        <td>
+          <span class="toc-title">Mathematical Model (Data Usage and Analysis)</span>
+          <span class="toc-sub">Distributions · proportion test · shift analysis</span>
+        </td>
+        <td><span class="pg">08</span></td>
+      </tr>
+      <tr>
+        <td>06</td>
+        <td>
+          <span class="toc-title">Tool Based Approach (Code, Visual Presentations and Interpretations)</span>
+          <span class="toc-sub">Charts · bar plots · code methodology</span>
+        </td>
+        <td><span class="pg">12</span></td>
+      </tr>
+      <tr>
+        <td>07</td>
+        <td>
+          <span class="toc-title">Validation or Simulation (Reflection and Critical Thinking)</span>
+          <span class="toc-sub">Bias analysis · null simulation · limitations</span>
+        </td>
+        <td><span class="pg">16</span></td>
+      </tr>
+      <tr>
+        <td>08</td>
+        <td>
+          <span class="toc-title">Conclusions</span>
+          <span class="toc-sub">Findings · recommendations · future research</span>
+        </td>
+        <td><span class="pg">18</span></td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+
+<!-- ═══════════════════ SECTION 1: PROBLEM STATEMENT ═══════════════════ -->
+<div class="section-page">
+  <span class="section-number">Section 01 — Page 03</span>
+  <h2>Problem Statement</h2>
+  <p class="section-eq mono">H₀: μ_after ≤ μ_before &nbsp;|&nbsp; H₁: μ_after > μ_before</p>
+  <div class="section-divider"></div>
+
+  <div class="prose">
+    <p>The Unified Payments Interface (UPI) has redefined how India transacts. By eliminating the physical friction of cash, UPI enables instantaneous, effortless payments — but this convenience may come at a hidden cost: <strong>reduced financial discipline and inflated consumer spending.</strong></p>
+    <p>This study investigates whether the adoption of UPI has led to a statistically significant change in spending behaviour among Indian users, using primary survey data from <strong>90 respondents</strong> collected on 18 March 2026.</p>
+  </div>
+
+  <table class="data-table" style="margin-top:1.5rem">
+    <thead><tr><th>Research Dimension</th><th>Question</th></tr></thead>
+    <tbody>
+      <tr><td>Spending Change</td><td>Has monthly expenditure increased after UPI adoption?</td></tr>
+      <tr><td>Spending Control</td><td>Has self-reported financial discipline worsened post-UPI?</td></tr>
+      <tr><td>Pain of Paying</td><td>Does UPI feel less costly than cash when spending?</td></tr>
+      <tr><td>Impulse Behaviour</td><td>Has UPI enabled more impulsive purchase decisions?</td></tr>
+    </tbody>
+  </table>
+
+  <div class="formula-box">
+    <span class="label">Null vs Alternative Hypothesis</span>
+    <div class="eq">H₀ : p(spending_higher | UPI) ≤ 0.5</div>
+    <div class="eq">H₁ : p(spending_higher | UPI) > 0.5</div>
+    <div class="result">→ Test at α = 0.05 using one-sample proportion z-test</div>
+  </div>
+</div>
+
+<!-- ═══════════════════ SECTION 2: OBJECTIVES ═══════════════════ -->
+<div class="section-page">
+  <span class="section-number">Section 02 — Page 04</span>
+  <h2>Objectives</h2>
+  <p class="section-eq mono">O₁ … O₅ &nbsp;|&nbsp; Each objective → measurable variable in dataset</p>
+  <div class="section-divider"></div>
+
+  <table class="findings-table">
+    <tbody>
+      <tr>
+        <td>O₁</td>
+        <td>Measure the <strong>shift in self-reported spending control</strong> before vs. after UPI adoption using frequency distributions.</td>
+      </tr>
+      <tr>
+        <td>O₂</td>
+        <td>Quantify the <strong>proportion of users reporting higher spending</strong> and determine statistical significance via z-test.</td>
+      </tr>
+      <tr>
+        <td>O₃</td>
+        <td>Assess the <strong>"pain of paying" effect</strong> — whether UPI is perceived as less financially painful than cash.</td>
+      </tr>
+      <tr>
+        <td>O₄</td>
+        <td>Identify <strong>demographic segments</strong> (age group, occupation) and their distribution within the sample population.</td>
+      </tr>
+      <tr>
+        <td>O₅</td>
+        <td>Evaluate the <strong>role of impulse purchasing and cashback offers</strong> in amplifying UPI-driven expenditure.</td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+
+<!-- ═══════════════════ SECTION 3: MOTIVATION ═══════════════════ -->
+<div class="section-page">
+  <span class="section-number">Section 03 — Page 05</span>
+  <h2>Motivation</h2>
+  <p class="section-eq mono">f_friction(UPI) &lt; f_friction(cash) &nbsp;→&nbsp; ↑ spend propensity</p>
+  <div class="section-divider"></div>
+
+  <div class="prose">
+    <p>The behavioural economics concept of <strong>"pain of paying"</strong> (Prelec &amp; Loewenstein, 1998) posits that the act of handing over physical cash creates a psychological cost that inhibits spending. Digital payments, by decoupling the moment of enjoyment from the moment of payment, reduce this pain — and consequently may lower the internal resistance to spending.</p>
+    <p>With India's UPI ecosystem processing over <strong>₹200 trillion</strong> in transactions annually by 2025, understanding whether this convenience reshapes household financial behaviour is of direct relevance to policy makers, financial literacy educators, and economists alike.</p>
+    <p>This study is particularly timely because <strong>56.7% of our sample are students aged 18–25</strong> — a generation forming financial habits entirely within the UPI era, with no prior baseline of cash-only behaviour to anchor against.</p>
+  </div>
+
+  <table class="data-table">
+    <thead><tr><th>Motivation Dimension</th><th>Rationale</th></tr></thead>
+    <tbody>
+      <tr><td>Theoretical</td><td>Operationalises the pain-of-paying hypothesis in Indian digital payment context</td></tr>
+      <tr><td>Policy</td><td>Informs RBI and financial literacy body programme design</td></tr>
+      <tr><td>Social</td><td>Addresses habit formation in youth — 51/90 respondents are students</td></tr>
+      <tr><td>Economic</td><td>Consumer spending is a primary GDP driver; structural shifts matter</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<!-- ═══════════════════ SECTION 4: DATA SOURCE ═══════════════════ -->
+<div class="section-page">
+  <span class="section-number">Section 04 — Page 06</span>
+  <h2>Data Source</h2>
+  <p class="section-eq mono">N = 90 &nbsp;|&nbsp; 16 variables &nbsp;|&nbsp; Primary survey · Google Forms · 18 March 2026</p>
+  <div class="section-divider"></div>
+
+  <div class="stat-row">
+    <div class="stat-card"><div class="sv">90</div><div class="sl">Total Responses</div></div>
+    <div class="stat-card"><div class="sv" style="color:var(--green)">87</div><div class="sl">UPI Users (96.7%)</div></div>
+    <div class="stat-card"><div class="sv" style="color:var(--amber)">16</div><div class="sl">Survey Variables</div></div>
+    <div class="stat-card"><div class="sv" style="color:var(--teal)">1 day</div><div class="sl">Collection Period</div></div>
+  </div>
+
+  <table class="data-table">
+    <thead><tr><th>Variable</th><th>Type</th><th style="text-align:right">n</th><th style="text-align:right">%</th></tr></thead>
+    <tbody>
+      <tr><td colspan="4" style="color:var(--muted);font-size:11px;font-family:'JetBrains Mono',monospace;letter-spacing:2px;padding:10px 14px 4px">AGE GROUP</td></tr>
+      <tr><td>18–25</td><td>Categorical</td><td class="n">51</td><td class="pct">56.7%</td></tr>
+      <tr><td>35+</td><td>Categorical</td><td class="n">29</td><td class="pct">32.2%</td></tr>
+      <tr><td>26–35</td><td>Categorical</td><td class="n">10</td><td class="pct">11.1%</td></tr>
+      <tr><td colspan="4" style="color:var(--muted);font-size:11px;font-family:'JetBrains Mono',monospace;letter-spacing:2px;padding:10px 14px 4px">OCCUPATION</td></tr>
+      <tr><td>Student</td><td>Categorical</td><td class="n">51</td><td class="pct">56.7%</td></tr>
+      <tr><td>Working Professional</td><td>Categorical</td><td class="n">17</td><td class="pct">18.9%</td></tr>
+      <tr><td>Other</td><td>Categorical</td><td class="n">17</td><td class="pct">18.9%</td></tr>
+      <tr><td>Business</td><td>Categorical</td><td class="n">5</td><td class="pct">5.6%</td></tr>
+      <tr><td colspan="4" style="color:var(--muted);font-size:11px;font-family:'JetBrains Mono',monospace;letter-spacing:2px;padding:10px 14px 4px">UPI USAGE DURATION</td></tr>
+      <tr><td>More than a year</td><td>Ordinal</td><td class="n">63</td><td class="pct">70.0%</td></tr>
+      <tr><td>For a year</td><td>Ordinal</td><td class="n">14</td><td class="pct">15.6%</td></tr>
+      <tr><td>Less than 6 months</td><td>Ordinal</td><td class="n">10</td><td class="pct">11.1%</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<!-- ═══════════════════ SECTION 5: MATHEMATICAL MODEL ═══════════════════ -->
+<div class="section-page">
+  <span class="section-number">Section 05 — Page 08</span>
+  <h2>Mathematical Model</h2>
+  <p class="section-eq mono">Data Usage and Analysis</p>
+  <div class="section-divider"></div>
+
+  <!-- 5A: Spending Change -->
+  <p style="font-size:11px;font-family:'JetBrains Mono',monospace;letter-spacing:3px;color:var(--muted);text-transform:uppercase;margin-bottom:1rem">5.1 — Spending Change Distribution (n = 87 UPI users)</p>
+
+  <table class="data-table">
+    <thead><tr><th>Category</th><th></th><th style="text-align:right">n</th><th style="text-align:right">P(X)</th></tr></thead>
+    <tbody>
+      <tr>
+        <td>Slightly higher</td>
+        <td class="bar-cell"><div class="bar-track"><div class="bar-fill" style="width:43.3%;background:#f5a623"></div></div></td>
+        <td class="n">39</td><td class="pct">43.3%</td>
+      </tr>
+      <tr>
+        <td>Much higher</td>
+        <td class="bar-cell"><div class="bar-track"><div class="bar-fill" style="width:30%;background:#f06060"></div></div></td>
+        <td class="n">27</td><td class="pct">30.0%</td>
+      </tr>
+      <tr>
+        <td>Has not changed</td>
+        <td class="bar-cell"><div class="bar-track"><div class="bar-fill" style="width:18.9%;background:#5a6478"></div></div></td>
+        <td class="n">17</td><td class="pct">18.9%</td>
+      </tr>
+      <tr>
+        <td>Slightly lower</td>
+        <td class="bar-cell"><div class="bar-track"><div class="bar-fill" style="width:3.3%;background:#3ecf8e"></div></div></td>
+        <td class="n">3</td><td class="pct">3.3%</td>
+      </tr>
+      <tr>
+        <td>Much lower</td>
+        <td class="bar-cell"><div class="bar-track"><div class="bar-fill" style="width:1.1%;background:#3ecf8e"></div></div></td>
+        <td class="n">1</td><td class="pct">1.1%</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div class="callout"><strong>73.3% of respondents (66/90)</strong> report spending more after UPI adoption (39 slightly higher + 27 much higher).</div>
+
+  <!-- 5B: Before vs After Spending Control -->
+  <p style="font-size:11px;font-family:'JetBrains Mono',monospace;letter-spacing:3px;color:var(--muted);text-transform:uppercase;margin:1.5rem 0 1rem">5.2 — Spending Control: Before vs After UPI</p>
+
+  <table class="compare-table">
+    <thead><tr><th>Category</th><th>Before UPI</th><th>After UPI</th><th>Δ (pp)</th></tr></thead>
+    <tbody>
+      <tr>
+        <td>Very controlled</td>
+        <td class="before">45 (50.0%)</td>
+        <td class="after">10 (11.1%)</td>
+        <td class="delta">−38.9 pp</td>
+      </tr>
+      <tr>
+        <td>Moderately controlled</td>
+        <td class="before">39 (43.3%)</td>
+        <td class="after">49 (54.4%)</td>
+        <td class="delta">+11.1 pp</td>
+      </tr>
+      <tr>
+        <td>Not controlled</td>
+        <td class="before">3 (3.3%)</td>
+        <td class="after">28 (31.1%)</td>
+        <td class="delta">+27.8 pp</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <!-- 5C: Proportion z-test -->
+  <p style="font-size:11px;font-family:'JetBrains Mono',monospace;letter-spacing:3px;color:var(--muted);text-transform:uppercase;margin:1.5rem 0 1rem">5.3 — One-Sample Proportion Z-Test</p>
+
+  <div class="formula-box">
+    <span class="label">Test: H₀: p ≤ 0.5 vs H₁: p > 0.5</span>
+    <div class="eq">p̂ = 66 / 90 = 0.733</div>
+    <div class="eq">SE = √( p̂(1 − p̂) / n ) = √( 0.733 × 0.267 / 90 ) ≈ 0.0466</div>
+    <div class="eq">z = (p̂ − p₀) / SE = (0.733 − 0.500) / 0.0466 ≈ <strong>5.00</strong></div>
+    <div class="result">p-value < 0.00001 → Reject H₀ at α = 0.05</div>
+  </div>
+
+  <!-- 5D: Behavioural Variables -->
+  <p style="font-size:11px;font-family:'JetBrains Mono',monospace;letter-spacing:3px;color:var(--muted);text-transform:uppercase;margin:1.5rem 0 1rem">5.4 — Behavioural Indicator Distributions</p>
+
+  <table class="data-table">
+    <thead><tr><th>Variable</th><th>Category</th><th style="text-align:right">n</th><th style="text-align:right">%</th></tr></thead>
+    <tbody>
+      <tr><td colspan="4" style="color:var(--muted);font-size:11px;font-family:'JetBrains Mono',monospace;letter-spacing:2px;padding:10px 14px 4px">IMPULSE PURCHASES VIA UPI</td></tr>
+      <tr><td>Sometimes</td><td></td><td class="n">40</td><td class="pct">44.4%</td></tr>
+      <tr><td>Often</td><td></td><td class="n">25</td><td class="pct">27.8%</td></tr>
+      <tr><td>Rarely</td><td></td><td class="n">22</td><td class="pct">24.4%</td></tr>
+      <tr><td colspan="4" style="color:var(--muted);font-size:11px;font-family:'JetBrains Mono',monospace;letter-spacing:2px;padding:10px 14px 4px">PAIN OF PAYING — UPI LESS PAINFUL THAN CASH?</td></tr>
+      <tr><td>Yes</td><td></td><td class="n">70</td><td class="pct">77.8%</td></tr>
+      <tr><td>No</td><td></td><td class="n">17</td><td class="pct">18.9%</td></tr>
+      <tr><td colspan="4" style="color:var(--muted);font-size:11px;font-family:'JetBrains Mono',monospace;letter-spacing:2px;padding:10px 14px 4px">SPENDING CONSCIOUSNESS — WHICH METHOD?</td></tr>
+      <tr><td>Cash</td><td></td><td class="n">38</td><td class="pct">42.2%</td></tr>
+      <tr><td>Both the same</td><td></td><td class="n">36</td><td class="pct">40.0%</td></tr>
+      <tr><td>UPI</td><td></td><td class="n">13</td><td class="pct">14.4%</td></tr>
+      <tr><td colspan="4" style="color:var(--muted);font-size:11px;font-family:'JetBrains Mono',monospace;letter-spacing:2px;padding:10px 14px 4px">TRANSACTION HISTORY CHECKS</td></tr>
+      <tr><td>Sometimes</td><td></td><td class="n">48</td><td class="pct">53.3%</td></tr>
+      <tr><td>Regularly</td><td></td><td class="n">35</td><td class="pct">38.9%</td></tr>
+      <tr><td>Never</td><td></td><td class="n">4</td><td class="pct">4.4%</td></tr>
+      <tr><td colspan="4" style="color:var(--muted);font-size:11px;font-family:'JetBrains Mono',monospace;letter-spacing:2px;padding:10px 14px 4px">CASHBACK / OFFERS INFLUENCE</td></tr>
+      <tr><td>Not really</td><td></td><td class="n">51</td><td class="pct">56.7%</td></tr>
+      <tr><td>Sometimes</td><td></td><td class="n">29</td><td class="pct">32.2%</td></tr>
+      <tr><td>Yes, a lot</td><td></td><td class="n">7</td><td class="pct">7.8%</td></tr>
+      <tr><td colspan="4" style="color:var(--muted);font-size:11px;font-family:'JetBrains Mono',monospace;letter-spacing:2px;padding:10px 14px 4px">SPENDING DISCIPLINE IMPACT</td></tr>
+      <tr><td>Worsened it</td><td></td><td class="n">37</td><td class="pct">41.1%</td></tr>
+      <tr><td>No change</td><td></td><td class="n">35</td><td class="pct">38.9%</td></tr>
+      <tr><td>Improved it</td><td></td><td class="n">15</td><td class="pct">16.7%</td></tr>
+      <tr><td colspan="4" style="color:var(--muted);font-size:11px;font-family:'JetBrains Mono',monospace;letter-spacing:2px;padding:10px 14px 4px">OVERALL LIFE IMPACT</td></tr>
+      <tr><td>Much easier</td><td></td><td class="n">47</td><td class="pct">52.2%</td></tr>
+      <tr><td>Slightly easier</td><td></td><td class="n">29</td><td class="pct">32.2%</td></tr>
+      <tr><td>More complicated</td><td></td><td class="n">6</td><td class="pct">6.7%</td></tr>
+      <tr><td>No difference</td><td></td><td class="n">5</td><td class="pct">5.6%</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<!-- ═══════════════════ SECTION 6: TOOL BASED APPROACH ═══════════════════ -->
+<div class="section-page">
+  <span class="section-number">Section 06 — Page 12</span>
+  <h2>Tool Based Approach</h2>
+  <p class="section-eq mono">Code · Visual Presentations · Interpretations</p>
+  <div class="section-divider"></div>
+
+  <div class="prose">
+    <p>All data was collected via <strong>Google Forms</strong> and processed using <strong>Python (pandas)</strong> for statistical computation. Visualisations were produced using custom HTML/CSS dashboards with Chart.js rendering. The following tools were applied at each analytical stage.</p>
+  </div>
+
+  <table class="data-table" style="margin-top:1.2rem">
+    <thead><tr><th>Stage</th><th>Tool / Method</th><th>Output</th></tr></thead>
+    <tbody>
+      <tr><td>Data Collection</td><td>Google Forms (16-question survey)</td><td>90-row CSV · 16 columns</td></tr>
+      <tr><td>Data Cleaning</td><td>pandas (Python) · dtype normalisation</td><td>Validated dataframe · no nulls in key vars</td></tr>
+      <tr><td>Frequency Tables</td><td>df.value_counts() · relative frequencies</td><td>P(X=xᵢ) = nᵢ/N for all variables</td></tr>
+      <tr><td>Hypothesis Test</td><td>One-sample z-test · scipy.stats</td><td>z ≈ 5.00 · p &lt; 0.00001</td></tr>
+      <tr><td>Visualisation</td><td>Custom HTML · Chart.js · CSS bar fills</td><td>Bar charts · comparison tables · shift matrix</td></tr>
+      <tr><td>Shift Analysis</td><td>Before–After cross-tabulation</td><td>Δ pp table (Very controlled: −38.9 pp)</td></tr>
+    </tbody>
+  </table>
+
+  <p style="font-size:11px;font-family:'JetBrains Mono',monospace;letter-spacing:3px;color:var(--muted);text-transform:uppercase;margin:1.5rem 0 .8rem">Key Visual Interpretations</p>
+
+  <table class="findings-table">
+    <tbody>
+      <tr>
+        <td>V₁</td>
+        <td>Grouped before/after bar chart confirms a <strong>leftward collapse in financial control</strong> — "Very controlled" halved; "Not controlled" grew 9×.</td>
+      </tr>
+      <tr>
+        <td>V₂</td>
+        <td>Spending change distribution is <strong>right-skewed toward "higher"</strong> — 73.3% in the two "higher" bands vs 4.4% in the two "lower" bands.</td>
+      </tr>
+      <tr>
+        <td>V₃</td>
+        <td>Diverging discipline chart: <strong>41.1% worsened</strong> vs only 16.7% improved — a 2.5× imbalance unfavourable to UPI's effect on discipline.</td>
+      </tr>
+      <tr>
+        <td>V₄</td>
+        <td>Cash consciousness chart: <strong>42.2% are more conscious with cash</strong> vs 14.4% with UPI — consistent with the friction-reduction hypothesis.</td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+
+<!-- ═══════════════════ SECTION 7: VALIDATION ═══════════════════ -->
+<div class="section-page">
+  <span class="section-number">Section 07 — Page 16</span>
+  <h2>Validation &amp; Simulation</h2>
+  <p class="section-eq mono">Reflection and Critical Thinking</p>
+  <div class="section-divider"></div>
+
+  <div class="formula-box">
+    <span class="label">Null Distribution Simulation</span>
+    <div class="eq">Under H₀ (p₀ = 0.5, n = 90) :</div>
+    <div class="eq">P( p̂ ≥ 0.733 ) = 1 − Φ(5.00) &lt; 0.00001</div>
+    <div class="result">→ Probability of observing this result by chance is effectively zero</div>
+  </div>
+
+  <p style="font-size:11px;font-family:'JetBrains Mono',monospace;letter-spacing:3px;color:var(--muted);text-transform:uppercase;margin:1.5rem 0 .8rem">Identified Limitations</p>
+
+  <table class="findings-table">
+    <tbody>
+      <tr>
+        <td>L₁</td>
+        <td><strong>Sampling bias:</strong> 56.7% are students aged 18–25. Results may not generalise to older, rural, or lower-income populations.</td>
+      </tr>
+      <tr>
+        <td>L₂</td>
+        <td><strong>Self-report bias:</strong> Perceived spending behaviour, not actual transaction logs — recall error may affect accuracy of responses.</td>
+      </tr>
+      <tr>
+        <td>L₃</td>
+        <td><strong>Temporal bias:</strong> Single-day collection (18 March 2026) — seasonal or contextual factors could skew responses.</td>
+      </tr>
+      <tr>
+        <td>L₄</td>
+        <td><strong>Causality:</strong> Higher spending may reflect income growth concurrent with UPI adoption — longitudinal data needed to isolate causality.</td>
+      </tr>
+      <tr>
+        <td>L₅</td>
+        <td><strong>Non-users excluded:</strong> Only 3 non-UPI respondents (3.3%) — insufficient for a meaningful control group comparison.</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div class="callout" style="margin-top:1rem">
+    Despite limitations, the <strong>97% adoption rate</strong> and the <strong>statistically extreme z-score (≈5.00)</strong> make the directional finding — UPI correlates with increased spending — robust against sampling noise.
+  </div>
+</div>
+
+<!-- ═══════════════════ SECTION 8: CONCLUSIONS ═══════════════════ -->
+<div class="section-page">
+  <span class="section-number">Section 08 — Page 18</span>
+  <h2>Conclusions</h2>
+  <p class="section-eq mono">∴ Reject H₀ &nbsp;|&nbsp; UPI → ↑ Spending &nbsp;|&nbsp; p &lt; 0.00001</p>
+  <div class="section-divider"></div>
+
+  <table class="findings-table">
+    <tbody>
+      <tr>
+        <td>C₁</td>
+        <td><strong>H₀ is rejected</strong> (z ≈ 5.00, p &lt; 0.00001). UPI adoption is statistically significantly associated with increased spending at α = 0.05.</td>
+      </tr>
+      <tr>
+        <td>C₂</td>
+        <td>"Very controlled" spenders collapsed from <strong>50.0% → 11.1%</strong> after UPI — a 38.9 percentage-point decline in perceived financial self-control.</td>
+      </tr>
+      <tr>
+        <td>C₃</td>
+        <td><strong>77.8%</strong> confirm UPI feels less psychologically painful than cash, directly supporting the friction-reduction hypothesis of digital payment adoption.</td>
+      </tr>
+      <tr>
+        <td>C₄</td>
+        <td><strong>72.2%</strong> make impulse purchases sometimes or often via UPI (65/90), indicating the platform actively enables impulsive financial behaviour.</td>
+      </tr>
+      <tr>
+        <td>C₅</td>
+        <td>Despite worsened discipline, <strong>84.4%</strong> rate UPI as making life easier — convenience and financial discipline represent a measurable trade-off.</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <p style="font-size:11px;font-family:'JetBrains Mono',monospace;letter-spacing:3px;color:var(--muted);text-transform:uppercase;margin:1.5rem 0 .8rem">Recommendations</p>
+
+  <table class="data-table">
+    <thead><tr><th>Audience</th><th>Recommendation</th></tr></thead>
+    <tbody>
+      <tr><td>Policy Makers</td><td>Integrate digital spending mindfulness into national financial literacy curricula</td></tr>
+      <tr><td>UPI Platforms</td><td>Introduce optional spending caps, weekly spend summaries, and friction nudges</td></tr>
+      <tr><td>Researchers</td><td>Longitudinal study linking actual UPI logs with savings rates to establish causality</td></tr>
+      <tr><td>Educators</td><td>Focus financial discipline programmes on 18–25 age group — dominant and most at-risk segment</td></tr>
+    </tbody>
+  </table>
+
+  <div class="formula-box" style="margin-top:1.5rem">
+    <span class="label">Summary Theorem</span>
+    <div class="eq">p̂ = 0.733 &nbsp;|&nbsp; z = 5.00 &nbsp;|&nbsp; p &lt; 0.00001</div>
+    <div class="eq">Δ(very_controlled) = −38.9 pp &nbsp;|&nbsp; Δ(not_controlled) = +27.8 pp</div>
+    <div class="result">∴ UPI adoption statistically and behaviourally increases consumer spending and reduces financial discipline</div>
+  </div>
+</div>
+
+<div class="report-footer">
+  N = 90 · 16 variables · 8 sections · India · March 2026 · Statistical Analysis of UPI Spending Behaviour
+</div>
+
+</body>
+</html>
